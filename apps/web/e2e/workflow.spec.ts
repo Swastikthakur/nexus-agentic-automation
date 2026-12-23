@@ -9,6 +9,9 @@ test("create workspace and approve a synthetic customer support run",async({page
  await page.getByRole("button",{name:"New workflow"}).click();
  await page.getByRole("button",{name:"Plan and run"}).click();
  await expect(page.getByText("awaiting approval",{exact:true}).first()).toBeVisible({timeout:25000});
+ await expect(page.locator(".workflow-node").first()).toBeVisible();
+ await expect(page.locator(".workflow-node").first()).toHaveCSS("background-color","rgb(25, 40, 48)");
+ await expect(page.locator(".workflow-node-label strong").first()).toHaveCSS("color","rgb(239, 249, 250)");
  await page.screenshot({path:"../../docs/screenshots/execution.png",fullPage:true});
  await page.getByRole("button",{name:"Approvals"}).click();
  await expect(page.getByRole("button",{name:"Approve synthetic action"})).toBeVisible();
@@ -24,4 +27,30 @@ test("create workspace and approve a synthetic customer support run",async({page
  await editor.fill(JSON.stringify(plan,null,2));
  await page.getByRole("button",{name:"Validate and save version"}).click();
  await expect(page.getByRole("status")).toContainText("Saved validated workflow version",{timeout:15000});
+});
+
+
+test("public recruiter entry hides personal registration and explains sandbox",async({page})=>{
+ await page.route("**/backend/v1/demo/config",route=>route.fulfill({json:{provider:"groq",public:true,external_writes:false}}));
+ await page.goto("/");
+ await expect(page.getByText("PUBLIC RECRUITER SANDBOX",{exact:true})).toBeVisible();
+ await expect(page.getByRole("button",{name:"Launch instant workspace"})).toBeVisible();
+ await expect(page.getByLabel("Email",{exact:true})).toHaveCount(0);
+ await expect(page.getByLabel("Password",{exact:true})).toHaveCount(0);
+ await expect(page.getByText("No API key",{exact:true})).toBeVisible();
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.getByRole("button",{name:"Launch instant workspace"})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+ await page.setViewportSize({width:1280,height:800});
+ await page.getByRole("button",{name:"Launch instant workspace"}).click();
+ await expect(page.getByRole("region",{name:"Guided tour"})).toBeVisible({timeout:20000});
+ await expect(page.getByText("Your operations cockpit",{exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Next screen"}).click();
+ await expect(page.getByRole("heading",{name:"Workflow builder",exact:true})).toBeVisible();
+ await expect(page.getByText("Describe the outcome",{exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Skip tour"}).click();
+ await expect(page.getByRole("region",{name:"Guided tour"})).toHaveCount(0);
+ await page.getByRole("button",{name:"Guided tour"}).click();
+ await expect(page.getByRole("region",{name:"Guided tour"})).toBeVisible();
+ await page.getByRole("button",{name:"Skip tour"}).click();
 });

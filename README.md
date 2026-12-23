@@ -5,7 +5,7 @@
 
 **Governed enterprise agentic automation** · development preview (0.1.0)
 
-[Interactive GitHub Pages showcase](https://swastikthakur.github.io/nexus-agentic-automation/) · [Live API docs](https://nexus-agentic-automation-api.vercel.app/docs) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md)
+[Live recruiter sandbox](https://nexus-agentic-automation.vercel.app/) · [Interactive GitHub Pages showcase](https://swastikthakur.github.io/nexus-agentic-automation/) · [Live API docs](https://nexus-agentic-automation-api.vercel.app/docs) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md)
 
 <img src="docs/screenshots/nexus-demo.gif" alt="Screen capture of an actual local NEXUS workflow, approval, and completion" width="100%"/>
 
@@ -44,6 +44,8 @@ flowchart LR
 The orchestration engine achieved **90% coverage**. TypeScript, Vitest, the production frontend build and a real Playwright end-to-end workflow were verified. These are local development results, not production reliability or real-LLM accuracy claims. A separate **live Groq evaluation** completed 4/5 tasks including correct tool selection and citation checks; one provider request initially failed, then completed on a single later retry. [Raw results](docs/live-evaluation.json). Full methodology: [verification](docs/VERIFICATION.md) and [benchmark](docs/benchmark-results.json). **CI: [all three jobs green](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51297337958)**, including Docker Compose, PostgreSQL/pgvector, Redis, worker, Playwright and npm security audit.
 
 ## Quick start
+
+**Try the hosted app:** [Launch NEXUS](https://nexus-agentic-automation.vercel.app/). Choose Launch instant workspace; no registration or API key. Type a natural-language operation, review execution and approve only synthetic actions. Five runs per workspace, shared daily live-AI quota.
 ### With Docker Compose (verified in GitHub Actions)
 ```sh
 cp .env.example .env
@@ -76,7 +78,7 @@ The database is local SQLite by default. For PostgreSQL set DATABASE_URL to a pg
 |---|---|
 | ![Approval inbox](docs/screenshots/approval.png) | ![Verified completed synthetic run](docs/screenshots/history.png) |
 
-The Pages showcase is strictly browser-local and synthetic; it does not host the FastAPI worker, database or real LLM provider. The recordings above show the actual local application.
+The [live recruiter sandbox](https://nexus-agentic-automation.vercel.app/) connects to the deployed API and uses Groq. The separate Pages showcase is strictly browser-local and synthetic; it does not host the FastAPI worker, database or real LLM provider. The recordings above show the actual local application.
 
 ## Workflow demonstrations
 | Scenario | Real behavior in sandbox |

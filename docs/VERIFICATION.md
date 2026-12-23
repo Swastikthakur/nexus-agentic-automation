@@ -29,3 +29,5 @@ Detailed reproducible [evaluation](evaluation-results.json), [benchmark](benchma
 - [GitHub Actions verification run #5](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51297337958) succeeded after serverless request-worker changes.
 
 - A second hosted anonymous workspace returned 201, received 404 for the first workspace’s run, and listed no executions (HTTP 200, empty list). This verified tenant isolation on the deployed PostgreSQL-backed API.
+
+- The [public Next.js application](https://nexus-agentic-automation.vercel.app/) served the UI and successfully proxied health, readiness and provider configuration. A real browser launched a private workspace, submitted a free-form customer-support objective, observed the five-step Groq plan, approved a synthetic record and confirmed completion in History.
