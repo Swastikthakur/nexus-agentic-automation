@@ -1,0 +1,20 @@
+import {test,expect} from "@playwright/test";
+test("create workspace and approve a synthetic customer support run",async({page})=>{
+ await page.goto("/");
+ await page.getByLabel("Email",{exact:true}).fill("browser-"+Date.now()+"@example.test");
+ await page.getByLabel("Password",{exact:true}).fill("local-test-password-2026");
+ await page.getByRole("button",{name:"Create workspace",exact:true}).click();
+ await expect(page.getByRole("heading",{name:"Overview"})).toBeVisible();
+ await page.screenshot({path:"../../docs/screenshots/overview.png",fullPage:true});
+ await page.getByRole("button",{name:"New workflow"}).click();
+ await page.getByRole("button",{name:"Plan and run"}).click();
+ await expect(page.getByText("awaiting approval",{exact:true}).first()).toBeVisible({timeout:25000});
+ await page.screenshot({path:"../../docs/screenshots/execution.png",fullPage:true});
+ await page.getByRole("button",{name:"Approvals"}).click();
+ await expect(page.getByRole("button",{name:"Approve synthetic action"})).toBeVisible();
+ await page.screenshot({path:"../../docs/screenshots/approval.png",fullPage:true});
+ await page.getByRole("button",{name:"Approve synthetic action"}).click();
+ await expect(page.getByText("approved",{exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"History"}).click();
+ await expect(page.getByText("completed",{exact:true})).toBeVisible({timeout:25000});
+});

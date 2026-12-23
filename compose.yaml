@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      POSTGRES_DB: nexus
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexus"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/api.Dockerfile
+    environment: &api-env
+      DATABASE_URL: postgresql+psycopg://nexus:${POSTGRES_PASSWORD:-local-development-only}@postgres:5432/nexus
+      REDIS_URL: redis://redis:6379/0
+      NEXUS_INLINE_WORKER: "0"
+      NEXUS_PROVIDER: ${NEXUS_PROVIDER:-demo}
+      NEXUS_LLM_BASE_URL: ${NEXUS_LLM_BASE_URL:-}
+      NEXUS_LLM_MODEL: ${NEXUS_LLM_MODEL:-}
+      NEXUS_LLM_API_KEY: ${NEXUS_LLM_API_KEY:-}
+      NEXUS_CORS_ORIGINS: ${NEXUS_CORS_ORIGINS:-http://localhost:3000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  worker:
+    build:
+      context: .
+      dockerfile: infrastructure/api.Dockerfile
+    environment: *api-env
+    command: ["python","services/worker/main.py"]
+    depends_on:
+      api:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/web.Dockerfile
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  postgres-data:

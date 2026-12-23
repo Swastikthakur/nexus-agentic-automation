@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: nexus-agentic-automation
+    runtime: docker
+    plan: free
+    dockerfilePath: ./infrastructure/demo.Dockerfile
+    dockerContext: .
+    healthCheckPath: /backend/health
+    envVars:
+      - key: NEXUS_PUBLIC_DEMO
+        value: "1"
+      - key: NEXUS_PROVIDER
+        value: demo
