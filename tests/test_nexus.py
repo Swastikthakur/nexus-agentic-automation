@@ -230,3 +230,23 @@ def test_instant_workspace_and_public_budget(client,monkeypatch):
 def test_invalid_internal_arguments():
     with pytest.raises(ValueError):
         validate_plan(Plan.model_validate({"title":"bad","steps":[{"id":"a","title":"Bad","tool":"analysis.summarize","args":{}}]}))
+
+def test_serverless_request_worker_and_approval(client,monkeypatch):
+    monkeypatch.setenv("NEXUS_REQUEST_WORKER","1")
+    h=register(client,"request-worker@example.test")
+    other=register(client,"isolated@example.test")
+    rid=start(client,h,"invoice processing",key="serverless-01")
+    state=client.get("/v1/runs/"+rid,headers=h).json()
+    assert state["status"]=="awaiting_approval"
+    assert client.get("/v1/runs/"+rid,headers=other).status_code==404
+    assert "approval.requested" in client.get("/v1/runs/"+rid+"/events",headers=h).text
+    with db.Session() as s: assert s.scalar(select(func.count()).select_from(db.Effect))==0
+    assert start(client,h,"invoice processing",key="serverless-01")==rid
+    a=client.get("/v1/approvals",headers=h).json()[0]
+    response=client.post("/v1/approvals/"+a["id"],headers=h,json={"action":"approve"})
+    assert response.status_code==200 and response.json()["run_status"]=="completed"
+    assert client.post("/v1/approvals/"+a["id"],headers=h,json={"action":"approve"}).status_code==409
+    with db.Session() as s: assert s.scalar(select(func.count()).select_from(db.Effect))==1
+    w=client.post("/v1/workflows",headers=h,json={"objective":"Executive report","plan":demo_plan("report").model_dump()}).json()["id"]
+    response=client.post("/v1/workflows/"+w+"/runs",headers=h,json={"idempotency_key":"serverless-02"})
+    assert response.status_code==202 and response.json()["status"]=="completed"

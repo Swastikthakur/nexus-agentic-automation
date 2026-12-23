@@ -129,6 +129,23 @@ def iso(d): return d.isoformat() if d else None
 def serialize_run(r):
     return {"id":r.id,"workflow_id":r.workflow_id,"status":r.status,"plan":r.plan,"usage":r.usage,"created_at":iso(r.created_at),"ended_at":iso(r.ended_at),"error":r.error}
 
+def dispatch_run(rid):
+    """Use the same leased worker in the request for serverless deployments.
+
+    The default Docker/worker mode still queues work for the background worker.
+    No provider call runs outside the durable reservation and lease controls.
+    """
+    if os.getenv("NEXUS_REQUEST_WORKER")=="1":
+        with db.Session() as s:
+            s.execute(update(db.Run).where(db.Run.id==rid,db.Run.status.in_(["running","planning"]),db.Run.lease_until>0,db.Run.lease_until<time.time()).values(status="queued"))
+            s.commit()
+        asyncio.run(run_once(rid))
+    else:
+        notify(rid)
+
+def current_run(rid):
+    with db.Session() as s: return serialize_run(s.get(db.Run,rid))
+
 @app.post("/v1/runs",status_code=202)
 def create_run(body:RunInput,a=Depends(actor)):
     with db.Session() as s:
@@ -137,6 +154,9 @@ def create_run(body:RunInput,a=Depends(actor)):
         existing=s.scalar(select(db.Run).where(db.Run.workspace_id==a["tenant"],db.Run.idempotency_key==body.idempotency_key))
         if existing:
             if existing.objective!=body.objective: raise HTTPException(409,"Idempotency key reused for different objective")
+            rid=existing.id
+            if os.getenv("NEXUS_REQUEST_WORKER")=="1":
+                s.close();dispatch_run(rid);return current_run(rid)
             return serialize_run(existing)
         wf=db.Workflow(workspace_id=a["tenant"],objective=body.objective);s.add(wf);s.flush()
         s.add(db.WorkflowVersion(workflow_id=wf.id,version=1,objective=wf.objective,plan={}))
@@ -148,8 +168,9 @@ def create_run(body:RunInput,a=Depends(actor)):
             s.rollback()
             r=s.scalar(select(db.Run).where(db.Run.workspace_id==a["tenant"],db.Run.idempotency_key==body.idempotency_key))
             if not r or r.objective!=body.objective: raise HTTPException(409,"Idempotency conflict")
-        notify(r.id)
-        return serialize_run(r)
+        rid=r.id
+        s.close();dispatch_run(rid)
+        return current_run(rid)
 
 @app.get("/v1/runs")
 def runs(offset:int=0,limit:int=30,a=Depends(actor)):
@@ -191,8 +212,12 @@ def decide(aid:str,body:Decision,a=Depends(actor)):
         r.status="queued" if body.action=="approve" else "cancelled"
         if r.status=="cancelled": r.ended_at=db.utc()
         db.audit(s,a["tenant"],r.id,"approval."+status,step=v.step_id);s.commit()
-        if r.status=="queued": notify(r.id)
-        return {"status":status,"run_status":r.status}
+        rid,run_status=r.id,r.status
+        s.close()
+        if run_status=="queued":
+            dispatch_run(rid)
+            run_status=current_run(rid)["status"]
+        return {"status":status,"run_status":run_status}
 
 @app.get("/v1/runs/{rid}/events")
 async def events(rid:str,a=Depends(actor)):
@@ -206,7 +231,7 @@ async def events(rid:str,a=Depends(actor)):
                 for e in records:
                     last=e.id
                     yield "data: "+json.dumps({"id":e.id,"kind":e.kind,"detail":e.detail})+"\n\n"
-                if run.status in TERMINAL: return
+                if run.status in TERMINAL or (os.getenv("NEXUS_REQUEST_WORKER")=="1" and run.status=="awaiting_approval"): return
             yield ": heartbeat\n\n"
             await asyncio.sleep(1)
     return StreamingResponse(stream(),media_type="text/event-stream",headers={"Cache-Control":"no-cache","X-Accel-Buffering":"no"})
@@ -295,10 +320,14 @@ def execute_workflow(wid:str,body:WorkflowRun,a=Depends(actor)):
         existing=s.scalar(select(db.Run).where(db.Run.workspace_id==a["tenant"],db.Run.idempotency_key==body.idempotency_key))
         if existing:
             if existing.workflow_id!=wid or existing.objective!=w.objective: raise HTTPException(409,"Idempotency conflict")
+            rid=existing.id
+            if os.getenv("NEXUS_REQUEST_WORKER")=="1":
+                s.close();dispatch_run(rid);return current_run(rid)
             return serialize_run(existing)
         r=db.Run(workspace_id=a["tenant"],workflow_id=wid,objective=w.objective,idempotency_key=body.idempotency_key,plan=w.plan)
         s.add(r);s.flush()
         if r.plan:
             for step in validate_plan(Plan.model_validate(r.plan)).steps: s.add(db.StepRun(run_id=r.id,step_id=step.id))
         db.audit(s,a["tenant"],r.id,"run.queued",workflow_version=w.version)
-        s.commit();notify(r.id);return serialize_run(r)
+        s.commit();rid=r.id
+        s.close();dispatch_run(rid);return current_run(rid)

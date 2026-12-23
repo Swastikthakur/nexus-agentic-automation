@@ -37,11 +37,11 @@ flowchart LR
 
 ## Verified engineering results
 
-| 28 backend tests | 87% test coverage | 120/120 planner checks | 5/5 benchmark runs |
+| 29 backend tests | 89% test coverage | 120/120 planner checks | 5/5 benchmark runs |
 |:---:|:---:|:---:|:---:|
 | Integration + unit | Statement coverage | Deterministic offline cases | Synthetic workflow completion |
 
-The orchestration engine achieved **83% coverage**. TypeScript, Vitest, the production frontend build and a real Playwright end-to-end workflow were verified. These are local development results, not production reliability or real-LLM accuracy claims. A separate **live Groq evaluation** completed 4/5 tasks including correct tool selection and citation checks; one provider request initially failed, then completed on a single later retry. [Raw results](docs/live-evaluation.json). Full methodology: [verification](docs/VERIFICATION.md) and [benchmark](docs/benchmark-results.json). **CI: [all three jobs green](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51280491037)**, including Docker Compose, PostgreSQL/pgvector, Redis, worker, Playwright and npm security audit.
+The orchestration engine achieved **90% coverage**. TypeScript, Vitest, the production frontend build and a real Playwright end-to-end workflow were verified. These are local development results, not production reliability or real-LLM accuracy claims. A separate **live Groq evaluation** completed 4/5 tasks including correct tool selection and citation checks; one provider request initially failed, then completed on a single later retry. [Raw results](docs/live-evaluation.json). Full methodology: [verification](docs/VERIFICATION.md) and [benchmark](docs/benchmark-results.json). **CI: [all three jobs green](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51280491037)**, including Docker Compose, PostgreSQL/pgvector, Redis, worker, Playwright and npm security audit.
 
 ## Quick start
 ### With Docker Compose (verified in GitHub Actions)
@@ -123,4 +123,4 @@ MIT licensed.
 Install `pip install -e '.[semantic]'` and set `NEXUS_EMBEDDINGS=semantic` before creating or re-ingesting a workspace. The learned MiniLM model creates 384-dimension embeddings; PostgreSQL ranks tenant-scoped chunks using pgvector cosine distance. A CPU embedding sanity test and a real cloud pgvector query successfully distinguished a related paraphrase from an unrelated sentence while excluding another tenant’s exact match. Use a fresh database when switching embedding modes.
 
 ### Public recruiter sandbox
-The Docker preview image serves FastAPI, the inline worker and Next.js behind one HTTPS origin and accepts a server-side PostgreSQL connection and Groq secret. A free Supabase PostgreSQL project has been provisioned and its private pgvector schema verified. The public web-service deployment is not yet live: Render requested card verification even on its zero-cost tier. The actual live URL will be linked only after verification. The GitHub Pages showcase remains available without external compute.
+The Docker preview image serves FastAPI, the inline worker and Next.js behind one HTTPS origin and accepts a server-side PostgreSQL connection and Groq secret. A free Supabase PostgreSQL project has been provisioned and its private pgvector schema verified. The public web-service deployment is not yet live: Render and Northflank requested card verification even on their zero-cost tiers. The Vercel Hobby alternative uses an opt-in request-worker mode: the same bounded, leased workflow executes during a request, with durable PostgreSQL checkpoints and human approval, rather than an always-on queue consumer. Docker retains its independent worker. The actual live URL will be linked only after verification. The GitHub Pages showcase remains available without external compute.
