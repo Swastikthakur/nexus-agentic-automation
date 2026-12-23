@@ -4,9 +4,9 @@ Measured directly on this local development preview. No claim of production cert
 | Check | Observed result |
 |---|---|
 | Backend integration/unit suite | 29 passed, 89% statement coverage |
-| Critical engine | 83% coverage |
+| Critical engine | 90% coverage |
 | Plan validation/planner | 97% / 96% coverage |
-| Tenant-scoped FastAPI API | 88% coverage |
+| Tenant-scoped FastAPI API | 90% coverage |
 | Auth | 96% coverage |
 | Frontend | TypeScript check, 2 Vitest tests, Next.js production bundle passed |
 | End-to-end workflow browser test | 1 Playwright test passed; account registration, execution, approval, completion |
@@ -21,4 +21,11 @@ Detailed reproducible [evaluation](evaluation-results.json), [benchmark](benchma
 - GitHub metadata fetched successfully; PyPI timed out initially and succeeded on retry. Both connectors are read-only, use fixed HTTPS hosts and validated path segments, and are disabled in public sandbox mode.
 - Actual CPU MiniLM model returned 384-dimensional embeddings; one paraphrase-versus-unrelated comparison gave cosine 0.4687 vs -0.0019. This is a sanity check, not a retrieval benchmark. The optional semantic mode needs its model and a freshly ingested database; lexical mode remains default.
 - GitHub Actions security audit succeeded on run [51278982826](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51278982826) after updating Vitest and its lockfile; local npm audit found zero vulnerabilities. The updated [run 51280491037](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51280491037) passed all three jobs: backend, frontend including npm audit, and Docker Compose plus Playwright. PostgreSQL, pgvector, Redis, an independently running worker and the Next.js proxy were exercised by the integration job.
-- The free Supabase PostgreSQL project is provisioned with 14 application tables in a private schema, owned by a restricted backend login. A query verified vector(384) and denied schema usage to anon/authenticated roles. A separate cloud pgvector query ranked the real MiniLM vectors (related 0.468712, unrelated -0.001909), excluding a deliberately closer record from another tenant. The public FastAPI/worker deployment remains pending because Render and Northflank require card verification even on their $0 plans. A Vercel-compatible request-worker entrypoint has been added and tested locally: invoice run waits for approval, repeat calls remain idempotent, cross-tenant access is denied, approval creates exactly one synthetic effect, and a saved workflow completes. This is not an always-on worker deployment. GitHub Pages remains a browser-local showcase. No v1.0.0 release is claimed.
+- The free Supabase PostgreSQL project is provisioned with 14 application tables in a private schema, owned by a restricted backend login. A query verified vector(384) and denied schema usage to anon/authenticated roles. A separate cloud pgvector query ranked the real MiniLM vectors (related 0.468712, unrelated -0.001909), excluding a deliberately closer record from another tenant. The [public FastAPI backend](https://nexus-agentic-automation-api.vercel.app/) is live on Vercel Hobby; root, health, and database readiness returned HTTP 200. A Vercel-compatible request-worker entrypoint has been added and tested locally: invoice run waits for approval, repeat calls remain idempotent, cross-tenant access is denied, approval creates exactly one synthetic effect, and a saved workflow completes. This is not an always-on worker deployment. GitHub Pages remains a browser-local showcase. No v1.0.0 release is claimed.
+
+## Hosted release smoke test (2026-12-23)
+- Production Vercel build from commit `c1ef3d3` succeeded. `/v1/demo/config` confirmed Groq provider, public sandbox and external writes disabled. Anonymous fictional workspace creation returned 201.
+- An arbitrary synthetic invoice instruction selected `records.read`, `knowledge.search`, `analysis.summarize`, `email.draft`, and `records.create`, reported 2,334 provider tokens, and paused for human approval. Approval returned HTTP 200; the run completed. All actions were synthetic.
+- [GitHub Actions verification run #5](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51297337958) succeeded after serverless request-worker changes.
+
+- A second hosted anonymous workspace returned 201, received 404 for the first workspace’s run, and listed no executions (HTTP 200, empty list). This verified tenant isolation on the deployed PostgreSQL-backed API.

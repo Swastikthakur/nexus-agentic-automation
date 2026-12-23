@@ -5,7 +5,7 @@
 
 **Governed enterprise agentic automation** · development preview (0.1.0)
 
-[Interactive GitHub Pages showcase](https://swastikthakur.github.io/nexus-agentic-automation/) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md)
+[Interactive GitHub Pages showcase](https://swastikthakur.github.io/nexus-agentic-automation/) · [Live API docs](https://nexus-agentic-automation-api.vercel.app/docs) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md)
 
 <img src="docs/screenshots/nexus-demo.gif" alt="Screen capture of an actual local NEXUS workflow, approval, and completion" width="100%"/>
 
@@ -41,7 +41,7 @@ flowchart LR
 |:---:|:---:|:---:|:---:|
 | Integration + unit | Statement coverage | Deterministic offline cases | Synthetic workflow completion |
 
-The orchestration engine achieved **90% coverage**. TypeScript, Vitest, the production frontend build and a real Playwright end-to-end workflow were verified. These are local development results, not production reliability or real-LLM accuracy claims. A separate **live Groq evaluation** completed 4/5 tasks including correct tool selection and citation checks; one provider request initially failed, then completed on a single later retry. [Raw results](docs/live-evaluation.json). Full methodology: [verification](docs/VERIFICATION.md) and [benchmark](docs/benchmark-results.json). **CI: [all three jobs green](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51280491037)**, including Docker Compose, PostgreSQL/pgvector, Redis, worker, Playwright and npm security audit.
+The orchestration engine achieved **90% coverage**. TypeScript, Vitest, the production frontend build and a real Playwright end-to-end workflow were verified. These are local development results, not production reliability or real-LLM accuracy claims. A separate **live Groq evaluation** completed 4/5 tasks including correct tool selection and citation checks; one provider request initially failed, then completed on a single later retry. [Raw results](docs/live-evaluation.json). Full methodology: [verification](docs/VERIFICATION.md) and [benchmark](docs/benchmark-results.json). **CI: [all three jobs green](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51297337958)**, including Docker Compose, PostgreSQL/pgvector, Redis, worker, Playwright and npm security audit.
 
 ## Quick start
 ### With Docker Compose (verified in GitHub Actions)
@@ -114,7 +114,7 @@ npm run e2e
 The evaluation report is generated from reproducible cases, never benchmark marketing claims. See [actual evaluation results](docs/evaluation-results.json) and [verification report](docs/VERIFICATION.md).
 
 ## Limitations
-This is an original, working development preview with a deliberately constrained execution surface. Real Gmail, Slack, Jira, Sheets, arbitrary external REST, remote MCP and financial tools are not implemented. GitHub repository metadata is a read-only live connector; all other business fixtures are explicitly synthetic. Document retrieval currently uses deterministic lexical feature hashing, not learned embeddings. PostgreSQL, Docker, cloud deployment and live-provider behavior must be independently verified before production use. Do not expose it publicly without a security review. No v1.0.0 tag is claimed.
+This is an original, working development preview with a deliberately constrained execution surface. Real Gmail, Slack, Jira, Sheets, arbitrary external REST, remote MCP and financial tools are not implemented. GitHub and PyPI metadata are read-only live integrations, disabled in the public sandbox; business fixtures are explicitly synthetic. Hosted retrieval defaults to lexical feature hashing; optional learned MiniLM embeddings and pgvector retrieval were verified separately. PostgreSQL, Docker and Groq have been exercised; this is not independently certified production infrastructure. Do not expose it publicly without a security review. No v1.0.0 tag is claimed.
 
 MIT licensed.
 
@@ -123,4 +123,4 @@ MIT licensed.
 Install `pip install -e '.[semantic]'` and set `NEXUS_EMBEDDINGS=semantic` before creating or re-ingesting a workspace. The learned MiniLM model creates 384-dimension embeddings; PostgreSQL ranks tenant-scoped chunks using pgvector cosine distance. A CPU embedding sanity test and a real cloud pgvector query successfully distinguished a related paraphrase from an unrelated sentence while excluding another tenant’s exact match. Use a fresh database when switching embedding modes.
 
 ### Public recruiter sandbox
-The Docker preview image serves FastAPI, the inline worker and Next.js behind one HTTPS origin and accepts a server-side PostgreSQL connection and Groq secret. A free Supabase PostgreSQL project has been provisioned and its private pgvector schema verified. The public web-service deployment is not yet live: Render and Northflank requested card verification even on their zero-cost tiers. The Vercel Hobby alternative uses an opt-in request-worker mode: the same bounded, leased workflow executes during a request, with durable PostgreSQL checkpoints and human approval, rather than an always-on queue consumer. Docker retains its independent worker. The actual live URL will be linked only after verification. The GitHub Pages showcase remains available without external compute.
+The Docker preview image serves FastAPI, the inline worker and Next.js behind one HTTPS origin and accepts a server-side PostgreSQL connection and Groq secret. A free Supabase PostgreSQL project has been provisioned and its private pgvector schema verified. The [live FastAPI backend](https://nexus-agentic-automation-api.vercel.app/) runs on Vercel Hobby with the private PostgreSQL database. HTTP 200 on `/health` and `/ready` and a complete hosted Groq workflow verified request execution and approval. This deployment uses request-worker mode: the same bounded, leased workflow executes during a request, with durable PostgreSQL checkpoints and human approval, rather than an always-on queue consumer. Docker retains its independent worker. The GitHub Pages showcase remains available without external compute.
