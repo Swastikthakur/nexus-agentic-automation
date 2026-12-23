@@ -144,12 +144,18 @@ def test_versioned_workflows(client):
     assert asyncio.run(run_once(rid))
     assert client.get("/v1/runs/"+rid,headers=h).json()["status"]=="completed"
 
-def test_recovery_and_conditional_step(client):
+def test_recovery_and_conditional_step(client,monkeypatch):
     h=register(client,"recovery@example.test")
-    bad=Plan.model_validate({"title":"Bad dataset","steps":[{"id":"bad","title":"Unknown dataset","tool":"records.read","args":{"dataset":"not-found"}}]})
+    bad=Plan.model_validate({"title":"Bad dataset","steps":[{"id":"bad","title":"Unknown dataset","tool":"records.read","args":{"dataset":"metrics"}}]})
     wid=client.post("/v1/workflows",headers=h,json={"objective":"Failure demo","plan":bad.model_dump()}).json()["id"]
     rid=client.post("/v1/workflows/"+wid+"/runs",headers=h,json={"idempotency_key":"fail-key01"}).json()["id"]
-    asyncio.run(run_once(rid))
+    from nexus import engine
+    original=engine.run_read
+    async def failure(*args):
+        raise TimeoutError("simulated connector outage")
+    with monkeypatch.context() as mp:
+        mp.setattr(engine,"run_read",failure)
+        asyncio.run(run_once(rid))
     state=client.get("/v1/runs/"+rid,headers=h).json()
     assert state["status"]=="failed" and state["steps"][0]["attempts"]==3
     assert any(a["kind"]=="step.dead_letter" for a in client.get("/v1/audit",headers=h).json())
@@ -201,3 +207,26 @@ def test_redis_fallback(monkeypatch):
     def broken(*a,**k):raise RedisError("simulated outage")
     monkeypatch.setattr(queue.Redis,"from_url",broken)
     assert notify("test-id") is None
+
+
+def test_instant_workspace_and_public_budget(client,monkeypatch):
+    monkeypatch.setenv("NEXUS_PUBLIC_DEMO","1")
+    a=client.post("/v1/auth/demo")
+    b=client.post("/v1/auth/demo")
+    assert a.status_code==201 and b.status_code==201
+    assert a.json()["workspace_id"]!=b.json()["workspace_id"]
+    h={"Authorization":"Bearer "+a.json()["token"]}
+    rid=start(client,h,"report metrics")
+    other={"Authorization":"Bearer "+b.json()["token"]}
+    assert client.get("/v1/runs/"+rid,headers=other).status_code==404
+    monkeypatch.setenv("NEXUS_PUBLIC_LIVE_PROVIDER","1")
+    monkeypatch.setenv("NEXUS_PROVIDER","groq")
+    monkeypatch.setenv("NEXUS_PUBLIC_DAILY_CALLS","1")
+    from nexus.engine import reserve_public_provider
+    reserve_public_provider(rid)
+    with pytest.raises(ValueError):reserve_public_provider(rid)
+    with pytest.raises(ValueError):reserve_public_provider("second-run")
+
+def test_invalid_internal_arguments():
+    with pytest.raises(ValueError):
+        validate_plan(Plan.model_validate({"title":"bad","steps":[{"id":"a","title":"Bad","tool":"analysis.summarize","args":{}}]}))

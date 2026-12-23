@@ -2,15 +2,18 @@
 import asyncio
 import json
 import time
+import os
+import httpx
+from sqlalchemy.exc import IntegrityError
 from typing import TypedDict
 from sqlalchemy import select, update
 from langgraph.graph import StateGraph, START, END
 from nexus import db
 from nexus.knowledge import retrieve
 from packages.agents.models import Plan, Step
-from packages.agents.planner import plan_for, validate_plan
+from packages.agents.planner import plan_for, validate_plan, provider_kind
 from packages.agents.analysis import DATA, summarize
-from packages.connectors.catalog import CATALOG, github_read
+from packages.connectors.catalog import CATALOG, github_read, pypi_read
 from packages.connectors.mcp_client import local_mcp_records
 from nexus.telemetry import tracer
 
@@ -26,6 +29,23 @@ def finish(s, run, status, error=None):
     run.status=status; run.error=error; run.ended_at=db.utc()
     db.audit(s,run.workspace_id,run.id,"run."+status, error=error) 
 
+def reserve_public_provider(rid):
+    if os.getenv("NEXUS_PUBLIC_DEMO")!="1" or provider_kind()=="demo":
+        return
+    day=db.utc().date().isoformat()
+    # Unique slots enforce a hard shared budget across concurrent workers.
+    for slot in range(min(30,max(1,int(os.getenv("NEXUS_PUBLIC_DAILY_CALLS","15"))))):
+        with db.Session() as s:
+            s.add(db.ProviderReservation(day=day,slot=slot,run_id=rid))
+            try:
+                s.commit()
+                return
+            except IntegrityError:
+                s.rollback()
+                if s.scalar(select(db.ProviderReservation).where(db.ProviderReservation.run_id==rid)):
+                    raise ValueError("provider reservation already consumed")
+    raise ValueError("public AI daily budget exhausted")
+
 async def planning(state: GraphState):
     rid=state["run_id"]
     with db.Session() as s:
@@ -35,20 +55,26 @@ async def planning(state: GraphState):
         objective,budget,tokens=run.objective or wf.objective,run.max_steps,run.max_tokens
         run.status="planning"; s.commit()
     try:
+        reserve_public_provider(rid)
         plan,usage=await plan_for(objective,budget,tokens)
         with db.Session() as s:
             run=s.get(db.Run,rid)
             if run.status=="cancelled": return {"next_action":"stop"}
             run.plan=plan.model_dump(); run.usage=usage; run.status="running"
             workflow=s.get(db.Workflow,run.workflow_id)
-            if not workflow.plan: workflow.plan=run.plan
+            if not workflow.plan:
+                workflow.plan=run.plan
+                version=s.scalar(select(db.WorkflowVersion).where(db.WorkflowVersion.workflow_id==workflow.id,db.WorkflowVersion.version==workflow.version))
+                if version and not version.plan: version.plan=run.plan
             for step in plan.steps: s.add(db.StepRun(run_id=rid,step_id=step.id))
             db.audit(s,run.workspace_id,rid,"plan.validated",steps=len(plan.steps),provider=usage["provider"]); s.commit()
         return {"next_action":"execute"}
     except Exception as exc:
         with db.Session() as s:
             run=s.get(db.Run,rid)
-            if run.status!="cancelled": finish(s,run,"failed",type(exc).__name__)
+            if run.status!="cancelled":
+                error=("Provider HTTP "+str(exc.response.status_code)) if isinstance(exc,httpx.HTTPStatusError) else ("Public inference quota reached or reservation used" if isinstance(exc,ValueError) and "reservation" in str(exc) or isinstance(exc,ValueError) and "daily budget" in str(exc) else type(exc).__name__)
+                finish(s,run,"failed",error)
             s.commit()
         return {"next_action":"stop"}
 
@@ -82,6 +108,7 @@ async def run_read(step, tenant, inputs):
     if step.tool=="knowledge.search":
         with db.Session() as s:
             return {"citations":retrieve(s,tenant,validated.query)}
+    if step.tool=="pypi.package": return await pypi_read(validated)
     if step.tool=="github.repository": return await github_read(validated)
     if step.tool=="email.draft": return {"draft":validated.model_dump(),"mode":"synthetic"}
     raise ValueError("unexpected read tool")

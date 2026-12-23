@@ -37,11 +37,11 @@ flowchart LR
 
 ## Verified engineering results
 
-| 26 backend tests | 90% test coverage | 120/120 planner checks | 5/5 benchmark runs |
+| 28 backend tests | 87% test coverage | 120/120 planner checks | 5/5 benchmark runs |
 |:---:|:---:|:---:|:---:|
 | Integration + unit | Statement coverage | Deterministic offline cases | Synthetic workflow completion |
 
-The orchestration engine achieved **94% coverage**. TypeScript, Vitest, the production frontend build and a real Playwright end-to-end workflow were verified. These are local development results, not production reliability or real-LLM accuracy claims. Full methodology: [verification](docs/VERIFICATION.md) and [benchmark](docs/benchmark-results.json).
+The orchestration engine achieved **83% coverage**. TypeScript, Vitest, the production frontend build and a real Playwright end-to-end workflow were verified. These are local development results, not production reliability or real-LLM accuracy claims. A separate **live Groq evaluation** completed 4/5 tasks including correct tool selection and citation checks; one provider request failed. [Raw results](docs/live-evaluation.json). Full methodology: [verification](docs/VERIFICATION.md) and [benchmark](docs/benchmark-results.json).
 
 ## Quick start
 ### With Docker Compose (configuration supplied, local Docker verification pending)
@@ -49,7 +49,7 @@ The orchestration engine achieved **94% coverage**. TypeScript, Vitest, the prod
 cp .env.example .env
 docker compose up --build
 ```
-Open http://localhost:3000. Register using your own test email and a password with at least 12 characters. Open **Workflow builder** and run Customer Support. Inspect the graph, citations and proposed action. Approve the synthetic action or reject it. API docs at http://localhost:8000/docs.
+Open http://localhost:3000. Click **Launch instant workspace** for an isolated sandbox, or register with a test email and password. Open **Workflow builder** and run Customer Support. Inspect the graph, citations and proposed action. Approve the synthetic action or reject it. API docs at http://localhost:8000/docs.
 
 ### Without Docker (SQLite)
 Python 3.12+, Node 22+.
@@ -93,11 +93,11 @@ See [examples](examples/workflows.md), [architecture](docs/ARCHITECTURE.md), [fe
 The default deterministic planner is explicitly labeled, handles five scenarios and does not pretend to be an LLM. Configure a compatible provider:
 ```sh
 export NEXUS_PROVIDER=openai-compatible
-export NEXUS_LLM_BASE_URL=https://api.openai.com/v1
-export NEXUS_LLM_MODEL=YOUR_MODEL
+export NEXUS_LLM_BASE_URL=https://api.groq.com/openai/v1
+export NEXUS_LLM_MODEL=openai/gpt-oss-120b
 export NEXUS_LLM_API_KEY=YOUR_KEY
 ```
-Gemini's OpenAI-compatible endpoint and local Ollama's /v1 endpoint can use the same server-configured abstraction when their model supports JSON object output. Never put keys in source or web client. Live providers are optional, not verified in this environment; no authorized billing was used.
+Gemini's OpenAI-compatible endpoint and local Ollama's /v1 endpoint can use the same server-configured abstraction when their model supports JSON object output. Never put keys in source or web client. The Groq-compatible provider was verified with real inference in five bounded test cases (four completed, one HTTP failure). Public hosting uses a server-side secret and persistent shared call reservations; visitors never need a key. Self-hosters can supply their own credentials.
 
 ## Tests and evaluations
 ```sh
@@ -117,3 +117,10 @@ The evaluation report is generated from reproducible cases, never benchmark mark
 This is an original, working development preview with a deliberately constrained execution surface. Real Gmail, Slack, Jira, Sheets, arbitrary external REST, remote MCP and financial tools are not implemented. GitHub repository metadata is a read-only live connector; all other business fixtures are explicitly synthetic. Document retrieval currently uses deterministic lexical feature hashing, not learned embeddings. PostgreSQL, Docker, cloud deployment and live-provider behavior must be independently verified before production use. Do not expose it publicly without a security review. No v1.0.0 tag is claimed.
 
 MIT licensed.
+
+
+### Optional semantic retrieval
+Install `pip install -e '.[semantic]'` and set `NEXUS_EMBEDDINGS=semantic` before creating or re-ingesting a workspace. The learned MiniLM model creates 384-dimension embeddings; PostgreSQL ranks tenant-scoped chunks using pgvector cosine distance. A CPU embedding sanity test successfully distinguished a related paraphrase from an unrelated sentence. Use a fresh database when switching embedding modes.
+
+### Public recruiter sandbox
+The Render Blueprint defines a free web service with FastAPI, the inline worker and Next.js behind one HTTPS origin, backed by a separate free PostgreSQL instance. It requires a server-side Groq secret. The free database expires after 30 days, and free compute may sleep. The live URL will be linked only after real deployment verification. The GitHub Pages showcase remains available without external compute.

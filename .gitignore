@@ -17,3 +17,5 @@ test-results/
 *.log
 
 *.tsbuildinfo
+
+*.egg-info/

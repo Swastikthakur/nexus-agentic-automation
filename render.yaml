@@ -7,7 +7,26 @@ services:
     dockerContext: .
     healthCheckPath: /backend/health
     envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nexus-recruiter-db
+          property: connectionString
       - key: NEXUS_PUBLIC_DEMO
         value: "1"
+      - key: NEXUS_PUBLIC_LIVE_PROVIDER
+        value: "1"
       - key: NEXUS_PROVIDER
-        value: demo
+        value: groq
+      - key: NEXUS_LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: NEXUS_LLM_MODEL
+        value: openai/gpt-oss-120b
+      - key: NEXUS_LLM_API_KEY
+        sync: false
+      - key: NEXUS_PUBLIC_DAILY_CALLS
+        value: "15"
+databases:
+  - name: nexus-recruiter-db
+    plan: free
+    postgresMajorVersion: "16"
+    ipAllowList: []

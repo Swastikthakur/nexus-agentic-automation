@@ -17,4 +17,11 @@ test("create workspace and approve a synthetic customer support run",async({page
  await expect(page.getByText("approved",{exact:true})).toBeVisible();
  await page.getByRole("button",{name:"History"}).click();
  await expect(page.getByText("completed",{exact:true})).toBeVisible({timeout:25000});
+ await page.getByRole("button",{name:"Visual graph",exact:true}).click();
+ await page.getByRole("button",{name:"Edit current plan"}).click();
+ const editor=page.getByLabel("Structured workflow plan");
+ const plan=JSON.parse(await editor.inputValue()); plan.title="Reviewed support workflow";
+ await editor.fill(JSON.stringify(plan,null,2));
+ await page.getByRole("button",{name:"Validate and save version"}).click();
+ await expect(page.getByRole("status")).toContainText("Saved validated workflow version",{timeout:15000});
 });

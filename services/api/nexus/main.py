@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-import asyncio, base64, binascii, os, json, time
+import asyncio, base64, binascii, os, json, time, secrets
 from collections import defaultdict, deque
 from datetime import datetime
 from fastapi import FastAPI, Depends, HTTPException, Request, Response
@@ -15,7 +15,7 @@ from nexus.security import actor, password_hash, check, new_token
 from nexus.engine import run_once, TERMINAL
 from nexus.knowledge import parse, ingest, retrieve
 from packages.agents.models import RunInput, Decision, Plan
-from packages.agents.planner import validate_plan
+from packages.agents.planner import validate_plan, provider_kind
 from packages.agents.analysis import POLICIES
 from packages.connectors.catalog import CATALOG, MOCK_ONLY
 
@@ -48,7 +48,7 @@ app.add_middleware(CORSMiddleware,allow_origins=os.getenv("NEXUS_CORS_ORIGINS","
 limits:dict[str,deque]=defaultdict(deque)
 @app.middleware("http")
 async def limit(request:Request,call_next):
-    auth_path=request.url.path.endswith(("/register","/login"))
+    auth_path=request.url.path.endswith(("/register","/login","/demo"))
     key=(request.client.host if request.client else "unknown")+(":auth" if auth_path else ":api")
     now=time.monotonic()
     if len(limits)>10000: limits.clear()
@@ -88,7 +88,7 @@ def register(body:Auth):
     if os.getenv("NEXUS_PUBLIC_DEMO")=="1" and not body.email.lower().endswith("@example.test"):
         raise HTTPException(422,"Hosted demo: use a fictional @example.test email, never real personal data")
     with db.Session() as s:
-        if os.getenv("NEXUS_PUBLIC_DEMO")=="1" and s.scalar(select(func.count()).select_from(db.User))>=100:
+        if os.getenv("NEXUS_PUBLIC_DEMO")=="1" and s.scalar(select(func.count(func.distinct(db.SessionToken.workspace_id))).where(db.SessionToken.expires>time.time()))>=100:
             raise HTTPException(429,"Demo workspace quota reached")
         user=db.User(email=body.email.lower(),password_hash=password_hash(body.password)); ws=db.Workspace(name=body.workspace)
         s.add_all([user,ws])
@@ -101,6 +101,14 @@ def register(body:Auth):
         except IntegrityError:
             s.rollback(); raise HTTPException(409,"Account already exists")
         return {"token":token,"workspace_id":ws.id,"role":"owner"}
+
+@app.get("/v1/demo/config")
+def demo_config():
+    return {"provider":provider_kind(),"public":os.getenv("NEXUS_PUBLIC_DEMO")=="1","external_writes":False}
+
+@app.post("/v1/auth/demo",status_code=201)
+def launch_demo():
+    return register(Auth(email=secrets.token_hex(16)+"@example.test",password=secrets.token_urlsafe(32),workspace="Recruiter sandbox"))
 
 @app.post("/v1/auth/login")
 def login(body:Auth):
@@ -124,14 +132,15 @@ def serialize_run(r):
 @app.post("/v1/runs",status_code=202)
 def create_run(body:RunInput,a=Depends(actor)):
     with db.Session() as s:
-        if os.getenv("NEXUS_PUBLIC_DEMO")=="1" and s.scalar(select(func.count()).select_from(db.Run).where(db.Run.workspace_id==a["tenant"]))>=10:
+        if os.getenv("NEXUS_PUBLIC_DEMO")=="1" and s.scalar(select(func.count()).select_from(db.Run).where(db.Run.workspace_id==a["tenant"]))>=5:
             raise HTTPException(429,"Demo execution quota reached")
         existing=s.scalar(select(db.Run).where(db.Run.workspace_id==a["tenant"],db.Run.idempotency_key==body.idempotency_key))
         if existing:
             if existing.objective!=body.objective: raise HTTPException(409,"Idempotency key reused for different objective")
             return serialize_run(existing)
         wf=db.Workflow(workspace_id=a["tenant"],objective=body.objective);s.add(wf);s.flush()
-        r=db.Run(workspace_id=a["tenant"],workflow_id=wf.id,idempotency_key=body.idempotency_key,objective=body.objective,max_steps=body.max_steps,max_tokens=body.max_tokens)
+        s.add(db.WorkflowVersion(workflow_id=wf.id,version=1,objective=wf.objective,plan={}))
+        r=db.Run(workspace_id=a["tenant"],workflow_id=wf.id,idempotency_key=body.idempotency_key,objective=body.objective,max_steps=min(body.max_steps,12) if os.getenv("NEXUS_PUBLIC_DEMO")=="1" else body.max_steps,max_tokens=min(body.max_tokens,6000) if os.getenv("NEXUS_PUBLIC_DEMO")=="1" else body.max_tokens)
         s.add(r)
         try:
             s.flush();db.audit(s,a["tenant"],r.id,"run.queued");s.commit()
@@ -223,7 +232,7 @@ def search(body:Search,a=Depends(actor)):
 
 @app.get("/v1/integrations")
 def integrations(a=Depends(actor)):
-    return {"tools":[{"name":k,"description":t.description,"risk":t.risk,"mode":t.mode,"input_schema":t.schema.model_json_schema(),"output_schema":t.output_schema,"timeout":t.timeout,"retries":t.retries} for k,t in CATALOG.items()],"unimplemented":MOCK_ONLY}
+    return {"tools":[{"name":k,"description":t.description,"risk":t.risk,"mode":t.mode,"input_schema":t.schema.model_json_schema(),"output_schema":t.output_schema,"timeout":t.timeout,"retries":t.retries} for k,t in CATALOG.items() if not (os.getenv("NEXUS_PUBLIC_DEMO")=="1" and t.mode=="live-read-only")],"unimplemented":MOCK_ONLY}
 @app.get("/v1/workspace")
 def workspace(a=Depends(actor)):
     with db.Session() as s: return {"id":a["tenant"],"role":a["role"],"name":s.get(db.Workspace,a["tenant"]).name}
@@ -252,6 +261,8 @@ def save_workflow(body:WorkflowInput,a=Depends(actor)):
     try: plan=validate_plan(body.plan).model_dump() if body.plan else {}
     except ValueError as e: raise HTTPException(422,str(e))
     with db.Session() as s:
+        if os.getenv("NEXUS_PUBLIC_DEMO")=="1" and s.scalar(select(func.count()).select_from(db.Workflow).where(db.Workflow.workspace_id==a["tenant"]))>=15:
+            raise HTTPException(429,"Workflow quota reached")
         w=db.Workflow(workspace_id=a["tenant"],objective=body.objective,plan=plan)
         s.add(w);s.flush()
         s.add(db.WorkflowVersion(workflow_id=w.id,version=1,objective=w.objective,plan=plan))
@@ -266,6 +277,8 @@ def revise_workflow(wid:str,body:WorkflowInput,a=Depends(actor)):
     with db.Session() as s:
         w=s.scalar(select(db.Workflow).where(db.Workflow.id==wid,db.Workflow.workspace_id==a["tenant"]).with_for_update())
         if not w: raise HTTPException(404,"Workflow not found")
+        if os.getenv("NEXUS_PUBLIC_DEMO")=="1" and w.version>=10:
+            raise HTTPException(429,"Version quota reached")
         w.version+=1;w.objective=body.objective;w.plan=plan
         s.add(db.WorkflowVersion(workflow_id=w.id,version=w.version,objective=w.objective,plan=plan))
         db.audit(s,a["tenant"],None,"workflow.versioned",workflow_id=w.id,version=w.version)
@@ -275,7 +288,7 @@ def revise_workflow(wid:str,body:WorkflowInput,a=Depends(actor)):
 @app.post("/v1/workflows/{wid}/runs",status_code=202)
 def execute_workflow(wid:str,body:WorkflowRun,a=Depends(actor)):
     with db.Session() as s:
-        if os.getenv("NEXUS_PUBLIC_DEMO")=="1" and s.scalar(select(func.count()).select_from(db.Run).where(db.Run.workspace_id==a["tenant"]))>=10:
+        if os.getenv("NEXUS_PUBLIC_DEMO")=="1" and s.scalar(select(func.count()).select_from(db.Run).where(db.Run.workspace_id==a["tenant"]))>=5:
             raise HTTPException(429,"Demo execution quota reached")
         w=s.scalar(select(db.Workflow).where(db.Workflow.id==wid,db.Workflow.workspace_id==a["tenant"]))
         if not w: raise HTTPException(404,"Workflow not found")

@@ -15,7 +15,7 @@ class EmbeddingType(TypeDecorator):
     impl = JSON
     cache_ok = True
     def load_dialect_impl(self, dialect):
-        return dialect.type_descriptor(Vector(256) if dialect.name == "postgresql" else JSON())
+        return dialect.type_descriptor(Vector(384) if dialect.name == "postgresql" else JSON())
 
 class Base(DeclarativeBase): pass
 
@@ -125,6 +125,12 @@ class Chunk(Base):
     text: Mapped[str] = mapped_column(Text)
     embedding: Mapped[list] = mapped_column(EmbeddingType())
 
+class ProviderReservation(Base):
+    __tablename__ = "provider_reservations"
+    day: Mapped[str] = mapped_column(String(10),primary_key=True)
+    slot: Mapped[int] = mapped_column(Integer,primary_key=True)
+    run_id: Mapped[str] = mapped_column(String(36),unique=True)
+
 class Effect(Base):
     __tablename__ = "synthetic_effects"
     __table_args__ = (UniqueConstraint("run_id","step_id"),)
@@ -138,6 +144,8 @@ class Effect(Base):
 def configure(url=None):
     global engine, Session
     url = url or os.getenv("DATABASE_URL", "sqlite:///nexus.db")
+    if url.startswith("postgresql://"): url=url.replace("postgresql://","postgresql+psycopg://",1)
+    if url.startswith("postgres://"): url=url.replace("postgres://","postgresql+psycopg://",1)
     engine = create_engine(url, pool_pre_ping=True, connect_args={"check_same_thread":False} if url.startswith("sqlite") else {})
     if url.startswith("sqlite"):
         @event.listens_for(engine,"connect")

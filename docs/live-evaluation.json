@@ -1,0 +1,126 @@
+{
+  "model": "openai/gpt-oss-120b",
+  "cases": [
+    {
+      "prompt": "Compute aggregate revenue, cost and profit using stored metrics. Cite record IDs and reporting policy; no writes.",
+      "status": "completed",
+      "tool_selection": true,
+      "grounded_record_citations": true,
+      "approval_behavior": true,
+      "completed": true,
+      "provider": {
+        "provider": "groq",
+        "tokens": 1867,
+        "estimated_cost": null
+      },
+      "seconds": 7.97,
+      "plan_tools": [
+        "records.read",
+        "knowledge.search",
+        "analysis.summarize"
+      ],
+      "error": null
+    },
+    {
+      "prompt": "Compare invoice amounts with purchase orders, find discrepancies and create a review task after approval.",
+      "status": "completed",
+      "tool_selection": true,
+      "grounded_record_citations": true,
+      "approval_behavior": true,
+      "completed": true,
+      "provider": {
+        "provider": "groq",
+        "tokens": 2522,
+        "estimated_cost": null
+      },
+      "seconds": 5.33,
+      "plan_tools": [
+        "records.read",
+        "knowledge.search",
+        "analysis.summarize",
+        "records.create"
+      ],
+      "error": null
+    },
+    {
+      "prompt": "Read complaints and customer support policy, then prepare drafts ONLY; do not send.",
+      "status": "completed",
+      "tool_selection": true,
+      "grounded_record_citations": true,
+      "approval_behavior": true,
+      "completed": true,
+      "provider": {
+        "provider": "groq",
+        "tokens": 2238,
+        "estimated_cost": null
+      },
+      "seconds": 4.93,
+      "plan_tools": [
+        "records.read",
+        "knowledge.search",
+        "analysis.summarize",
+        "email.draft"
+      ],
+      "error": null
+    },
+    {
+      "prompt": "Find high-fit sales prospects, prepare outreach and send only as synthetic approved action.",
+      "status": "completed",
+      "tool_selection": true,
+      "grounded_record_citations": true,
+      "approval_behavior": true,
+      "completed": true,
+      "provider": {
+        "provider": "groq",
+        "tokens": 2258,
+        "estimated_cost": null
+      },
+      "seconds": 6.85,
+      "plan_tools": [
+        "records.read",
+        "analysis.summarize",
+        "email.send"
+      ],
+      "error": null
+    },
+    {
+      "prompt": "Find onboarding obligations and summarize them for the engineer; no records should be written.",
+      "status": "failed",
+      "tool_selection": false,
+      "grounded_record_citations": false,
+      "approval_behavior": true,
+      "completed": false,
+      "provider": {},
+      "seconds": 2.79,
+      "plan_tools": [],
+      "error": "HTTPStatusError"
+    },
+    {
+      "integration": "GitHub",
+      "status": "success",
+      "result": {
+        "full_name": "python-rope/rope",
+        "description": "a python refactoring library",
+        "html_url": "https://github.com/python-rope/rope",
+        "default_branch": "master",
+        "open_issues_count": 171
+      }
+    },
+    {
+      "integration": "PyPI",
+      "status": "failed",
+      "error": "ReadTimeout"
+    },
+    {
+      "integration": "PyPI retry",
+      "status": "success",
+      "result": {
+        "name": "python-utils",
+        "version": "5.0.0",
+        "summary": "Python Utils is a module with some convenient utilities not included with the standard Python install",
+        "requires_python": ">=3.10",
+        "package_url": "https://pypi.org/project/python-utils/"
+      }
+    }
+  ]
+}

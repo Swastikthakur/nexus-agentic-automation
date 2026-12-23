@@ -2,6 +2,10 @@ import hashlib
 import io
 import math
 import re
+import os
+from functools import lru_cache
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import cast
 from sqlalchemy import select, func
 from pypdf import PdfReader
 from nexus.db import Document, Chunk
@@ -23,11 +27,19 @@ def parse(name, raw):
 def words(text):
     return re.findall(r"[a-z0-9]+",text.lower())
 
+@lru_cache(maxsize=1)
+def semantic_model():
+    from fastembed import TextEmbedding
+    return TextEmbedding(model_name="sentence-transformers/all-MiniLM-L6-v2",threads=2)
+
 def embed(text):
+    if os.getenv("NEXUS_EMBEDDINGS")=="semantic":
+        return next(iter(semantic_model().embed([text]))).tolist()
+
     # Deterministic lexical feature hashing, not a learned semantic model.
-    v=[0.0]*256
+    v=[0.0]*384
     for w in words(text):
-        i=int.from_bytes(hashlib.sha256(w.encode()).digest()[:2],"big")%256
+        i=int.from_bytes(hashlib.sha256(w.encode()).digest()[:2],"big")%384
         v[i]+=1
     length=math.sqrt(sum(x*x for x in v)) or 1
     return [x/length for x in v]
@@ -52,10 +64,15 @@ def retrieve(db, tenant, query, limit=4, document=None):
     statement=select(Chunk,Document).join(Document).where(Document.workspace_id==tenant)
     if document: statement=statement.where(Document.name==document)
     hits=[]
-    for ch,doc in db.execute(statement.limit(5000)):
+    if db.get_bind().dialect.name=="postgresql":
+        # Tenant predicate applied before vector ranking in the database.
+        statement=statement.order_by(cast(Chunk.embedding,Vector(384)).cosine_distance(q)).limit(100)
+    else:
+        statement=statement.limit(5000)
+    for ch,doc in db.execute(statement):
         keyword=len(query_words & set(words(ch.text)))/max(1,len(query_words))
         vector=sum(a*b for a,b in zip(q,ch.embedding))
-        score=0.6*keyword+0.4*vector
+        score=(0.25*keyword+0.75*vector) if os.getenv("NEXUS_EMBEDDINGS")=="semantic" else (0.6*keyword+0.4*vector)
         if score>0:
             hits.append({"source":doc.name,"document_id":doc.id,"version":doc.version,"chunk":ch.ordinal,"text":ch.text,"score":round(score,4),"untrusted":True})
     return sorted(hits,key=lambda h:h["score"],reverse=True)[:limit]

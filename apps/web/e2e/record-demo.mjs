@@ -9,23 +9,24 @@ const capture=async()=>{while(record){try{await page.screenshot({path:"/tmp/nexu
 const frames=capture();
 try{
  await page.goto("http://127.0.0.1:3000");
- await page.getByLabel("Email",{exact:true}).fill("demo-"+Date.now()+"@example.test");
- await page.getByLabel("Password",{exact:true}).fill("fictional-workspace-password");
- await page.getByRole("button",{name:"Create workspace",exact:true}).click();
- await page.getByRole("heading",{name:"Overview",exact:true}).waitFor({timeout:30000});
- await page.screenshot({path:"../../docs/screenshots/overview.png",fullPage:true});await page.waitForTimeout(1300);
- await page.getByRole("button",{name:"New workflow"}).click();
- await page.waitForTimeout(1100);
+ await page.getByRole("button",{name:"Launch instant workspace"}).waitFor();await page.waitForTimeout(4000);
+ await page.getByRole("button",{name:"Launch instant workspace"}).click();
+ await page.getByRole("heading",{name:"Workflow builder",exact:true}).waitFor({timeout:30000});
+ await page.screenshot({path:"../../docs/screenshots/overview.png",fullPage:true});await page.waitForTimeout(5000);
+ await page.getByLabel("Workflow objective").fill("Read unresolved customer complaints and the support policy. Draft a customer response and send only after human approval.");
+ await page.waitForTimeout(3500);
  await page.getByRole("button",{name:"Plan and run"}).click();
  await page.getByText("awaiting approval",{exact:true}).first().waitFor({timeout:25000});
- await page.screenshot({path:"../../docs/screenshots/execution.png",fullPage:true});await page.waitForTimeout(2000);
+ await page.screenshot({path:"../../docs/screenshots/execution.png",fullPage:true});await page.waitForTimeout(5000);
+ await page.locator("details").first().click();await page.waitForTimeout(4500);
  await page.getByRole("button",{name:"Approvals",exact:false}).first().click();
  await page.getByRole("button",{name:"Approve synthetic action"}).waitFor();
- await page.screenshot({path:"../../docs/screenshots/approval.png",fullPage:true});await page.waitForTimeout(2200);
+ await page.getByText("Supporting evidence",{exact:true}).click();await page.waitForTimeout(3500);
+ await page.screenshot({path:"../../docs/screenshots/approval.png",fullPage:true});await page.waitForTimeout(5000);
  await page.getByRole("button",{name:"Approve synthetic action"}).click();
- await page.getByText("approved",{exact:true}).first().waitFor({timeout:20000});await page.waitForTimeout(1100);
+ await page.getByText("approved",{exact:true}).first().waitFor({timeout:50000});await page.waitForTimeout(3500);
  await page.getByRole("button",{name:"History",exact:true}).click();
  await page.getByText("completed",{exact:true}).first().waitFor({timeout:25000});
- await page.screenshot({path:"../../docs/screenshots/history.png",fullPage:true});await page.waitForTimeout(1800);
+ await page.screenshot({path:"../../docs/screenshots/history.png",fullPage:true});await page.waitForTimeout(5000);
  console.log("Recorded actual browser workflow through approved completion");
 } finally {record=false;await frames;await browser.close();}
