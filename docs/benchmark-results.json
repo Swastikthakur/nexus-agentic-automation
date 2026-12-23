@@ -1,0 +1,36 @@
+{
+  "methodology": "Five sequential synthetic end-to-end API + database runs using TestClient, temporary SQLite, automatic test approval and zero paid LLM calls. No network, load or real-provider latency included.",
+  "samples": [
+    {
+      "objective": "support complaints",
+      "status": "completed",
+      "ms": 5245.19,
+      "tokens": 0
+    },
+    {
+      "objective": "sales intelligence",
+      "status": "completed",
+      "ms": 4516.2,
+      "tokens": 0
+    },
+    {
+      "objective": "invoice review",
+      "status": "completed",
+      "ms": 4135.01,
+      "tokens": 0
+    },
+    {
+      "objective": "employee onboarding",
+      "status": "completed",
+      "ms": 1939.87,
+      "tokens": 0
+    },
+    {
+      "objective": "executive report",
+      "status": "completed",
+      "ms": 189.98,
+      "tokens": 0
+    }
+  ],
+  "median_ms": 4135.01
+}

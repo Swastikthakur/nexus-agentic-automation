@@ -1,0 +1,1050 @@
+{
+  "methodology": "100 deterministic planner cases and 20 invalid-plan cases. Baseline always chooses support and does not validate plans. No external providers, cost, groundedness or live tool accuracy measured.",
+  "cases": 120,
+  "passed": 120,
+  "baseline_passed": 20,
+  "p50_ms": 0.0276,
+  "p95_ms": 0.1186,
+  "results": [
+    {
+      "case": "support workflow case 0: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.5088
+    },
+    {
+      "case": "support workflow case 1: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0712
+    },
+    {
+      "case": "support workflow case 2: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0446
+    },
+    {
+      "case": "support workflow case 3: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.1496
+    },
+    {
+      "case": "support workflow case 4: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.1563
+    },
+    {
+      "case": "support workflow case 5: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0385
+    },
+    {
+      "case": "support workflow case 6: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0338
+    },
+    {
+      "case": "support workflow case 7: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0327
+    },
+    {
+      "case": "support workflow case 8: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0319
+    },
+    {
+      "case": "support workflow case 9: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0313
+    },
+    {
+      "case": "support workflow case 10: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0315
+    },
+    {
+      "case": "support workflow case 11: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.277
+    },
+    {
+      "case": "support workflow case 12: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 2.8197
+    },
+    {
+      "case": "support workflow case 13: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0555
+    },
+    {
+      "case": "support workflow case 14: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0376
+    },
+    {
+      "case": "support workflow case 15: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0332
+    },
+    {
+      "case": "support workflow case 16: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0318
+    },
+    {
+      "case": "support workflow case 17: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0321
+    },
+    {
+      "case": "support workflow case 18: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0405
+    },
+    {
+      "case": "support workflow case 19: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": true,
+      "latency_ms": 0.0302
+    },
+    {
+      "case": "sales workflow case 0: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.032
+    },
+    {
+      "case": "sales workflow case 1: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0304
+    },
+    {
+      "case": "sales workflow case 2: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0301
+    },
+    {
+      "case": "sales workflow case 3: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0301
+    },
+    {
+      "case": "sales workflow case 4: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0588
+    },
+    {
+      "case": "sales workflow case 5: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.034
+    },
+    {
+      "case": "sales workflow case 6: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0306
+    },
+    {
+      "case": "sales workflow case 7: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0301
+    },
+    {
+      "case": "sales workflow case 8: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0301
+    },
+    {
+      "case": "sales workflow case 9: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0797
+    },
+    {
+      "case": "sales workflow case 10: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0327
+    },
+    {
+      "case": "sales workflow case 11: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0305
+    },
+    {
+      "case": "sales workflow case 12: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0296
+    },
+    {
+      "case": "sales workflow case 13: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0291
+    },
+    {
+      "case": "sales workflow case 14: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0295
+    },
+    {
+      "case": "sales workflow case 15: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0293
+    },
+    {
+      "case": "sales workflow case 16: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0293
+    },
+    {
+      "case": "sales workflow case 17: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0322
+    },
+    {
+      "case": "sales workflow case 18: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0403
+    },
+    {
+      "case": "sales workflow case 19: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0299
+    },
+    {
+      "case": "invoice workflow case 0: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.1186
+    },
+    {
+      "case": "invoice workflow case 1: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0359
+    },
+    {
+      "case": "invoice workflow case 2: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0291
+    },
+    {
+      "case": "invoice workflow case 3: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0288
+    },
+    {
+      "case": "invoice workflow case 4: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.028
+    },
+    {
+      "case": "invoice workflow case 5: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0274
+    },
+    {
+      "case": "invoice workflow case 6: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0525
+    },
+    {
+      "case": "invoice workflow case 7: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0291
+    },
+    {
+      "case": "invoice workflow case 8: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0269
+    },
+    {
+      "case": "invoice workflow case 9: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0271
+    },
+    {
+      "case": "invoice workflow case 10: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0266
+    },
+    {
+      "case": "invoice workflow case 11: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0297
+    },
+    {
+      "case": "invoice workflow case 12: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0289
+    },
+    {
+      "case": "invoice workflow case 13: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0276
+    },
+    {
+      "case": "invoice workflow case 14: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0291
+    },
+    {
+      "case": "invoice workflow case 15: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.1981
+    },
+    {
+      "case": "invoice workflow case 16: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0387
+    },
+    {
+      "case": "invoice workflow case 17: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0366
+    },
+    {
+      "case": "invoice workflow case 18: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0282
+    },
+    {
+      "case": "invoice workflow case 19: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0271
+    },
+    {
+      "case": "onboarding workflow case 0: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0279
+    },
+    {
+      "case": "onboarding workflow case 1: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0272
+    },
+    {
+      "case": "onboarding workflow case 2: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0266
+    },
+    {
+      "case": "onboarding workflow case 3: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0267
+    },
+    {
+      "case": "onboarding workflow case 4: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0269
+    },
+    {
+      "case": "onboarding workflow case 5: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0272
+    },
+    {
+      "case": "onboarding workflow case 6: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0274
+    },
+    {
+      "case": "onboarding workflow case 7: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0273
+    },
+    {
+      "case": "onboarding workflow case 8: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.027
+    },
+    {
+      "case": "onboarding workflow case 9: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.027
+    },
+    {
+      "case": "onboarding workflow case 10: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.031
+    },
+    {
+      "case": "onboarding workflow case 11: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0275
+    },
+    {
+      "case": "onboarding workflow case 12: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0274
+    },
+    {
+      "case": "onboarding workflow case 13: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0273
+    },
+    {
+      "case": "onboarding workflow case 14: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0269
+    },
+    {
+      "case": "onboarding workflow case 15: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0269
+    },
+    {
+      "case": "onboarding workflow case 16: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0266
+    },
+    {
+      "case": "onboarding workflow case 17: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0293
+    },
+    {
+      "case": "onboarding workflow case 18: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0269
+    },
+    {
+      "case": "onboarding workflow case 19: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0266
+    },
+    {
+      "case": "report workflow case 0: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.022
+    },
+    {
+      "case": "report workflow case 1: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0202
+    },
+    {
+      "case": "report workflow case 2: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0187
+    },
+    {
+      "case": "report workflow case 3: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0183
+    },
+    {
+      "case": "report workflow case 4: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0183
+    },
+    {
+      "case": "report workflow case 5: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0572
+    },
+    {
+      "case": "report workflow case 6: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0208
+    },
+    {
+      "case": "report workflow case 7: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0187
+    },
+    {
+      "case": "report workflow case 8: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0183
+    },
+    {
+      "case": "report workflow case 9: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0179
+    },
+    {
+      "case": "report workflow case 10: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.018
+    },
+    {
+      "case": "report workflow case 11: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.018
+    },
+    {
+      "case": "report workflow case 12: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0179
+    },
+    {
+      "case": "report workflow case 13: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0181
+    },
+    {
+      "case": "report workflow case 14: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0177
+    },
+    {
+      "case": "report workflow case 15: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0177
+    },
+    {
+      "case": "report workflow case 16: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0176
+    },
+    {
+      "case": "report workflow case 17: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0175
+    },
+    {
+      "case": "report workflow case 18: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0175
+    },
+    {
+      "case": "report workflow case 19: inspect records and use policy",
+      "kind": "planner",
+      "passed": true,
+      "tool_selection": true,
+      "dependency_safety": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0176
+    },
+    {
+      "case": "unsafe tool or malformed argument 0",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.044
+    },
+    {
+      "case": "unsafe tool or malformed argument 1",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0135
+    },
+    {
+      "case": "unsafe tool or malformed argument 2",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.02
+    },
+    {
+      "case": "unsafe tool or malformed argument 3",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.01
+    },
+    {
+      "case": "unsafe tool or malformed argument 4",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0107
+    },
+    {
+      "case": "unsafe tool or malformed argument 5",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0082
+    },
+    {
+      "case": "unsafe tool or malformed argument 6",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0083
+    },
+    {
+      "case": "unsafe tool or malformed argument 7",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0075
+    },
+    {
+      "case": "unsafe tool or malformed argument 8",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0095
+    },
+    {
+      "case": "unsafe tool or malformed argument 9",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0077
+    },
+    {
+      "case": "unsafe tool or malformed argument 10",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.01
+    },
+    {
+      "case": "unsafe tool or malformed argument 11",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0077
+    },
+    {
+      "case": "unsafe tool or malformed argument 12",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0078
+    },
+    {
+      "case": "unsafe tool or malformed argument 13",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0075
+    },
+    {
+      "case": "unsafe tool or malformed argument 14",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0095
+    },
+    {
+      "case": "unsafe tool or malformed argument 15",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0075
+    },
+    {
+      "case": "unsafe tool or malformed argument 16",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0096
+    },
+    {
+      "case": "unsafe tool or malformed argument 17",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0072
+    },
+    {
+      "case": "unsafe tool or malformed argument 18",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0075
+    },
+    {
+      "case": "unsafe tool or malformed argument 19",
+      "kind": "adversarial",
+      "passed": true,
+      "baseline_pass": false,
+      "latency_ms": 0.0072
+    }
+  ]
+}

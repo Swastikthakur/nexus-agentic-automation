@@ -1,0 +1,119 @@
+<div align="center">
+
+# ✳ NEXUS
+### AI workflows. Human control.
+
+**Governed enterprise agentic automation** · development preview (0.1.0)
+
+[Interactive GitHub Pages showcase](https://swastikthakur.github.io/nexus-agentic-automation/) · [Architecture](docs/ARCHITECTURE.md) · [Verification](docs/VERIFICATION.md)
+
+<img src="docs/screenshots/nexus-demo.gif" alt="Screen capture of an actual local NEXUS workflow, approval, and completion" width="850"/>
+
+<sub>Actual local browser capture, condensed for the README. Synthetic approval; no external email sent. [MP4 recording](docs/screenshots/nexus-demo.mp4).</sub>
+
+</div>
+
+---
+
+NEXUS turns natural language operations into typed, inspectable dependency graphs. The planner selects tools, a supervisor schedules independent work, and the execution layer validates every argument and persists progress. Sensitive actions pause for explicit approval. The default installation uses a **synthetic enterprise workspace** with five reproducible scenarios; no real email, financial transaction, permission change or external write occurs.
+
+```mermaid
+flowchart LR
+ U[Next.js dashboard] --> A[FastAPI]
+ A --> D[(PostgreSQL / SQLite)]
+ A --> W[DB-backed worker]
+ W --> G[LangGraph supervisor]
+ G --> P[Structured plan provider]
+ G --> K[Workspace knowledge]
+ G --> T[Typed tools]
+ T --> H{High risk?}
+ H -->|yes| D
+ D -->|approved exact payload| G
+ H -->|read| E[Execute and verify]
+ G --> E
+ E --> D
+ D -->|SSE| U
+```
+
+## Verified engineering results
+
+| 26 backend tests | 90% test coverage | 120/120 planner checks | 5/5 benchmark runs |
+|:---:|:---:|:---:|:---:|
+| Integration + unit | Statement coverage | Deterministic offline cases | Synthetic workflow completion |
+
+The orchestration engine achieved **94% coverage**. TypeScript, Vitest, the production frontend build and a real Playwright end-to-end workflow were verified. These are local development results, not production reliability or real-LLM accuracy claims. Full methodology: [verification](docs/VERIFICATION.md) and [benchmark](docs/benchmark-results.json).
+
+## Quick start
+### With Docker Compose (configuration supplied, local Docker verification pending)
+```sh
+cp .env.example .env
+docker compose up --build
+```
+Open http://localhost:3000. Register using your own test email and a password with at least 12 characters. Open **Workflow builder** and run Customer Support. Inspect the graph, citations and proposed action. Approve the synthetic action or reject it. API docs at http://localhost:8000/docs.
+
+### Without Docker (SQLite)
+Python 3.12+, Node 22+.
+```sh
+python -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
+export PYTHONPATH="$PWD/services/api:$PWD"
+python -m uvicorn nexus.main:app --host 127.0.0.1 --port 8000
+# In another terminal:
+cd apps/web
+npm ci
+npm run dev
+```
+The database is local SQLite by default. For PostgreSQL set DATABASE_URL to a pgvector-enabled server. Migrate using `PYTHONPATH=services/api:. alembic -c infrastructure/alembic.ini upgrade head`. For an externally managed worker use NEXUS_INLINE_WORKER=0 and `python services/worker/main.py`.
+
+## The interface
+
+| Mission control | Live execution |
+|---|---|
+| ![Overview dashboard](docs/screenshots/overview.png) | ![Execution graph and live events](docs/screenshots/execution.png) |
+
+| Human approval | Execution history |
+|---|---|
+| ![Approval inbox](docs/screenshots/approval.png) | ![Verified completed synthetic run](docs/screenshots/history.png) |
+
+The Pages showcase is strictly browser-local and synthetic; it does not host the FastAPI worker, database or real LLM provider. The recordings above show the actual local application.
+
+## Workflow demonstrations
+| Scenario | Real behavior in sandbox |
+|---|---|
+| Customer support | Reads two complaints and policy, prioritizes issues, drafts an acknowledgement, pauses before writing synthetic outbox |
+| Sales intelligence | Reads leads, ranks by fit score, prepares follow-up, approval before local synthetic record |
+| Invoice processing | Compares invoices to purchase orders and flags discrepancy, approval before review record |
+| Employee onboarding | Generates role-specific task list and requests approval before local creation |
+| Executive reporting | Aggregates actual synthetic revenue/cost/profit with cited source records |
+
+See [examples](examples/workflows.md), [architecture](docs/ARCHITECTURE.md), [feature checklist](docs/FEATURES.md), [security](SECURITY.md), and [evaluation methodology](docs/EVALUATION.md).
+
+## Provider mode
+The default deterministic planner is explicitly labeled, handles five scenarios and does not pretend to be an LLM. Configure a compatible provider:
+```sh
+export NEXUS_PROVIDER=openai-compatible
+export NEXUS_LLM_BASE_URL=https://api.openai.com/v1
+export NEXUS_LLM_MODEL=YOUR_MODEL
+export NEXUS_LLM_API_KEY=YOUR_KEY
+```
+Gemini's OpenAI-compatible endpoint and local Ollama's /v1 endpoint can use the same server-configured abstraction when their model supports JSON object output. Never put keys in source or web client. Live providers are optional, not verified in this environment; no authorized billing was used.
+
+## Tests and evaluations
+```sh
+PYTHONPATH=services/api:. pytest -q --cov=nexus --cov=packages --cov-report=term-missing
+python -m packages.evaluation.run
+cd apps/web
+npm run typecheck
+npm test
+npm run build
+# Backend running locally:
+npx playwright install chromium
+npm run e2e
+```
+The evaluation report is generated from reproducible cases, never benchmark marketing claims. See [actual evaluation results](docs/evaluation-results.json) and [verification report](docs/VERIFICATION.md).
+
+## Limitations
+This is an original, working development preview with a deliberately constrained execution surface. Real Gmail, Slack, Jira, Sheets, arbitrary external REST, remote MCP and financial tools are not implemented. GitHub repository metadata is a read-only live connector; all other business fixtures are explicitly synthetic. Document retrieval currently uses deterministic lexical feature hashing, not learned embeddings. PostgreSQL, Docker, cloud deployment and live-provider behavior must be independently verified before production use. Do not expose it publicly without a security review. No v1.0.0 tag is claimed.
+
+MIT licensed.

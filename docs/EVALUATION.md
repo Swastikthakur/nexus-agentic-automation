@@ -1,0 +1,4 @@
+# Evaluation methodology
+Run `python -m packages.evaluation.run`. The JSON artifact records 100 deterministic route/argument/dependency cases and 20 invalid plan cases, total 120. The simple baseline always defaults to support and has no plan validation. This measures only synthetic plan selection, dependency safety and invalid-plan rejection. Repeated scenarios are variants, not independent real customer tasks. It does **not** establish real-LLM accuracy, cost, groundedness, retrieval relevance, hallucination frequency or enterprise production reliability. Backend integration tests separately exercise citations, approval gating, rejection, duplicate requests, cancellation and tenant isolation.
+
+Latency is local planner validation duration in milliseconds measured by perf_counter. A full provider/DB benchmark under load is not yet conducted. Results may vary by hardware.
