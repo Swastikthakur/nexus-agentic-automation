@@ -1,6 +1,6 @@
 "use client";
 import {useState,useEffect,useRef} from "react";
-import { QueryClient,QueryClientProvider,useQuery,useMutation,useQueryClient } from "@tanstack/react-query";
+import { QueryClient,QueryClientProvider,useQuery,useMutation,useQueryClient,type UseQueryOptions } from "@tanstack/react-query";
 import { Activity,LayoutDashboard,Workflow,ShieldCheck,FileText,Database,Settings,LogOut,Network,ChartNoAxesCombined,History,Plug,Terminal,Menu,ArrowRight,Plus,Sparkles,CheckCircle2 } from "lucide-react";
 import { ReactFlow,Background,Controls,MarkerType,Position,type Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
@@ -24,7 +24,7 @@ function App(){
  const [tourIndex,setTourIndex]=useState<number|null>(null);const tourChecked=useRef(false);
  const qc=useQueryClient();
  const config=useQuery({queryKey:["demo-config"],queryFn:()=>request<{provider:string;public:boolean}>("/v1/demo/config")});
- const query=<T,>(name:string,path:string,enabled:boolean=true)=>({queryKey:[token,name],queryFn:()=>request<T>(path,token),enabled:!!token&&enabled,refetchInterval:config.data?.public?6000:2000});
+ const query=<T,>(name:string,path:string,enabled:boolean=true):UseQueryOptions<T,Error,T,string[]>=>({queryKey:[token,name],queryFn:()=>request<T>(path,token),enabled:!!token&&enabled,refetchInterval:config.data?.public?(name.startsWith("run:")?((q:{state:{data:unknown}})=>["queued","planning","running"].includes((q.state.data as Run|undefined)?.status||"")?6000:false):false):2000,refetchOnWindowFocus:!config.data?.public,staleTime:config.data?.public?15000:0});
  const stats=useQuery(query<Analytics>("analytics","/v1/analytics"));
  const runs=useQuery(query<Run[]>("runs","/v1/runs"));
  const approvals=useQuery(query<Approval[]>("approvals","/v1/approvals"));

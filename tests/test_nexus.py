@@ -250,3 +250,15 @@ def test_serverless_request_worker_and_approval(client,monkeypatch):
     w=client.post("/v1/workflows",headers=h,json={"objective":"Executive report","plan":demo_plan("report").model_dump()}).json()["id"]
     response=client.post("/v1/workflows/"+w+"/runs",headers=h,json={"idempotency_key":"serverless-02"})
     assert response.status_code==202 and response.json()["status"]=="completed"
+
+def test_request_worker_does_not_retain_idle_postgres_connections(monkeypatch):
+    from sqlalchemy.pool import NullPool
+    original_engine,original_session=db.engine,db.Session
+    monkeypatch.setenv("NEXUS_REQUEST_WORKER","1")
+    try:
+        db.configure("postgresql://example:example@localhost:5432/example")
+        assert isinstance(db.engine.pool,NullPool)
+        assert db.engine.dialect.name=="postgresql"
+    finally:
+        db.engine.dispose()
+        db.engine,db.Session=original_engine,original_session

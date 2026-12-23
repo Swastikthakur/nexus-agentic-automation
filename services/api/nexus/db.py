@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from sqlalchemy import create_engine, String, Text, Integer, Float, ForeignKey, UniqueConstraint, JSON, DateTime, event
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from sqlalchemy.types import TypeDecorator
+from sqlalchemy.pool import NullPool
 from pgvector.sqlalchemy import Vector
 
 def uid():
@@ -146,8 +147,14 @@ def configure(url=None):
     url = url or os.getenv("DATABASE_URL", "sqlite:///nexus.db")
     if url.startswith("postgresql://"): url=url.replace("postgresql://","postgresql+psycopg://",1)
     if url.startswith("postgres://"): url=url.replace("postgres://","postgresql+psycopg://",1)
-    pool_options={"pool_size":2,"max_overflow":1} if os.getenv("NEXUS_REQUEST_WORKER")=="1" and not url.startswith("sqlite") else {}
-    engine = create_engine(url, pool_pre_ping=True, connect_args={"check_same_thread":False} if url.startswith("sqlite") else {}, **pool_options)
+    is_sqlite=url.startswith("sqlite")
+    serverless=os.getenv("NEXUS_REQUEST_WORKER")=="1" and not is_sqlite
+    # Each warm serverless instance must release its database connection.
+    # A per-instance QueuePool multiplies idle sessions across replicas and
+    # can exhaust a small managed PostgreSQL pool.
+    pool_options={"poolclass":NullPool} if serverless else {}
+    connect_args={"check_same_thread":False} if is_sqlite else ({"prepare_threshold":None} if serverless else {})
+    engine = create_engine(url, pool_pre_ping=not serverless, connect_args=connect_args, **pool_options)
     if url.startswith("sqlite"):
         @event.listens_for(engine,"connect")
         def enable_fk(conn, _):
