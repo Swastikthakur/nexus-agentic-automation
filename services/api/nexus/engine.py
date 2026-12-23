@@ -73,7 +73,9 @@ async def planning(state: GraphState):
         with db.Session() as s:
             run=s.get(db.Run,rid)
             if run.status!="cancelled":
-                error=("Provider HTTP "+str(exc.response.status_code)) if isinstance(exc,httpx.HTTPStatusError) else ("Public inference quota reached or reservation used" if isinstance(exc,ValueError) and "reservation" in str(exc) or isinstance(exc,ValueError) and "daily budget" in str(exc) else type(exc).__name__)
+                error=type(exc).__name__
+                if isinstance(exc,httpx.HTTPStatusError): error="Provider HTTP "+str(exc.response.status_code)
+                elif isinstance(exc,ValueError) and ("reservation" in str(exc) or "daily budget" in str(exc)): error="Public inference quota reached or reservation used"
                 finish(s,run,"failed",error)
             s.commit()
         return {"next_action":"stop"}

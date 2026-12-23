@@ -13,7 +13,7 @@ try{
  await page.getByRole("button",{name:"Launch instant workspace"}).click();
  await page.getByRole("heading",{name:"Workflow builder",exact:true}).waitFor({timeout:30000});
  await page.screenshot({path:"../../docs/screenshots/overview.png",fullPage:true});await page.waitForTimeout(5000);
- await page.getByLabel("Workflow objective").fill("Read unresolved customer complaints and the support policy. Draft a customer response and send only after human approval.");
+ await page.getByLabel("Workflow objective").fill("Compare invoice amounts with purchase orders, find discrepancies and create a review task after approval.");
  await page.waitForTimeout(3500);
  await page.getByRole("button",{name:"Plan and run"}).click();
  await page.getByText("awaiting approval",{exact:true}).first().waitFor({timeout:25000});

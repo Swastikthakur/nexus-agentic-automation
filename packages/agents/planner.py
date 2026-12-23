@@ -44,6 +44,7 @@ def provider_kind():
         return "demo"
     return os.getenv("NEXUS_PROVIDER","demo")
 def validate_plan(plan: Plan, max_steps=24):
+    if os.getenv("NEXUS_PUBLIC_DEMO")=="1": max_steps=min(max_steps,12)
     if len(plan.steps) > max_steps:
         raise ValueError("step budget exceeded")
     for step in plan.steps:

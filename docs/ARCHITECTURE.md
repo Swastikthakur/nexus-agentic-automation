@@ -31,14 +31,14 @@ erDiagram
  WORKSPACE ||--o{ DOCUMENT : owns
  DOCUMENT ||--o{ CHUNK : splits
 ```
-All API queries scope by authenticated workspace. No user-controlled arbitrary SQL or code tool. Document content is evidence, not instruction.
+All API queries scope by authenticated workspace. Public provider reservations are global and unique by date and slot; they cap inference even across concurrent workers. Anonymous workspace bootstrapping generates an isolated fictional account. No user-controlled arbitrary SQL or code tool. Document content is evidence, not instruction.
 
 ## Decisions
 - ADR-001: database state is the resume checkpoint. Do not rely on ephemeral request state.
 - ADR-002: synthetic mutation model with strict payload match; never transmit external emails in demo.
 - ADR-003: typed, bounded tool registry instead of arbitrary code execution.
 - ADR-004: separate UI API proxy from provider credentials; user session token is held in memory, not localStorage.
-- ADR-005: feature hashing as reproducible offline retrieval baseline; a learned embedding provider and ANN index are future work.
+- ADR-005: lexical feature hashing is the offline baseline; optional MiniLM creates learned 384-dimensional vectors. PostgreSQL applies tenant filtering and cosine-distance ordering. ANN indexing is future work.
 
 ## Observability and integration
 The optional `NEXUS_TRACE_CONSOLE=1` enables OpenTelemetry console export of run and read-tool spans with run ID, tool name and attempt number; no payloads or credentials are attached. Redis is an optional best-effort work notification; database polling is the durable fallback. The local MCP stdio adapter exposes only fictional enterprise records and policy lookup, with fixed subprocess parameters not selected by the model.

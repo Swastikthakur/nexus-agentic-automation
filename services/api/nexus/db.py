@@ -157,7 +157,8 @@ def configure(url=None):
 def init_db():
     if engine.dialect.name=="postgresql":
         with engine.begin() as conn:
-            conn.exec_driver_sql("CREATE EXTENSION IF NOT EXISTS vector")
+            if not conn.exec_driver_sql("SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname='vector')").scalar():
+                conn.exec_driver_sql("CREATE EXTENSION IF NOT EXISTS vector")
     Base.metadata.create_all(engine)
 
 def audit(db, workspace, run, kind, **detail):
