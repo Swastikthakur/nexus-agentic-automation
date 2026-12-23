@@ -31,3 +31,9 @@ Detailed reproducible [evaluation](evaluation-results.json), [benchmark](benchma
 - A second hosted anonymous workspace returned 201, received 404 for the first workspace’s run, and listed no executions (HTTP 200, empty list). This verified tenant isolation on the deployed PostgreSQL-backed API.
 
 - The [public Next.js application](https://nexus-agentic-automation.vercel.app/) served the UI and successfully proxied health, readiness and provider configuration. A real browser launched a private workspace, submitted a free-form customer-support objective, observed the five-step Groq plan, approved a synthetic record and confirmed completion in History.
+
+## Public UI and onboarding verification (2026-12-23)
+- [GitHub Actions run #7](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51303172996) succeeded for commit `935551c`, including new graph layout/contrast and public onboarding browser checks.
+- Production Vercel frontend deployed the same commit. On an anonymous workspace, the first-visit tour traversed 13/13 actual screens and the final action returned to the workflow builder. No AI call was made by the tour itself. Public registration was hidden and the one-click sandbox worked.
+- An executive report through the redesigned UI completed on Groq with two validated tool steps. Browser-computed graph node backgrounds were RGB(25, 40, 48), with title text RGB(239, 249, 250); screenshot inspection confirmed legible labels and connecting arrows.
+- Browser inspection verified six agent roles and six allowed public tools, preloaded policy documents and a live invoice-policy search, plus the workspace audit event. Public upload remains disabled.

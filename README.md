@@ -41,11 +41,11 @@ flowchart LR
 |:---:|:---:|:---:|:---:|
 | Integration + unit | Statement coverage | Deterministic offline cases | Synthetic workflow completion |
 
-The orchestration engine achieved **90% coverage**. TypeScript, Vitest, the production frontend build and a real Playwright end-to-end workflow were verified. These are local development results, not production reliability or real-LLM accuracy claims. A separate **live Groq evaluation** completed 4/5 tasks including correct tool selection and citation checks; one provider request initially failed, then completed on a single later retry. [Raw results](docs/live-evaluation.json). Full methodology: [verification](docs/VERIFICATION.md) and [benchmark](docs/benchmark-results.json). **CI: [all three jobs green](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51297337958)**, including Docker Compose, PostgreSQL/pgvector, Redis, worker, Playwright and npm security audit.
+The orchestration engine achieved **90% coverage**. TypeScript, Vitest, the production frontend build and a real Playwright end-to-end workflow were verified. These are local development results, not production reliability or real-LLM accuracy claims. A separate **live Groq evaluation** completed 4/5 tasks including correct tool selection and citation checks; one provider request initially failed, then completed on a single later retry. [Raw results](docs/live-evaluation.json). Full methodology: [verification](docs/VERIFICATION.md) and [benchmark](docs/benchmark-results.json). **CI: [all three jobs green](https://github.com/Swastikthakur/nexus-agentic-automation/actions/runs/51303172996)**, including Docker Compose, PostgreSQL/pgvector, Redis, worker, Playwright and npm security audit.
 
 ## Quick start
 
-**Try the hosted app:** [Launch NEXUS](https://nexus-agentic-automation.vercel.app/). Choose Launch instant workspace; no registration or API key. Type a natural-language operation, review execution and approve only synthetic actions. Five runs per workspace, shared daily live-AI quota.
+**Try the hosted app:** [Launch NEXUS](https://nexus-agentic-automation.vercel.app/). Choose Launch instant workspace; no registration or API key. A first-visit, 13-screen guided tour navigates the actual UI and can be skipped or replayed. Type a natural-language operation, review execution and approve only synthetic actions. Five runs per workspace, shared daily live-AI quota.
 ### With Docker Compose (verified in GitHub Actions)
 ```sh
 cp .env.example .env
